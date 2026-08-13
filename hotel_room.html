@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Room Reservation</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --text: #f8fafc; --subtext: #94a3b8; --success: #22c55e; --danger: #ef4444; --border: #334155; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 30px 15px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 800px; background: var(--card); padding: 25px; border-radius: 16px; border: 1px solid var(--border); }
+        h1 { color: var(--accent); margin-bottom: 5px; font-size: 1.8rem; }
+        p.subtitle { color: var(--subtext); margin-bottom: 20px; }
+        .card { background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        .room-card { background: var(--card); padding: 15px; border-radius: 10px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; }
+        .available { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .booked { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        input { width: 70px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px; border-radius: 6px; outline: none; }
+        button { background: var(--accent); color: #0f172a; font-weight: bold; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+        .action-row { display: flex; gap: 5px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏨 Pearl Continental Hotel System</h1>
+        <p class="subtitle">OOP Project: Room & Reservation Engine</p>
+
+        <div class="card">
+            <h3>Room Inventory & Booking</h3>
+            <div class="grid" id="roomGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        class Room {
+            constructor(roomNo, type, pricePerNight) {
+                this.roomNo = roomNo;
+                this.type = type;
+                this.pricePerNight = Number(pricePerNight);
+                this.isBooked = false;
+                this.bookedNights = 0;
+            }
+
+            book(nights) {
+                if (this.isBooked) return false;
+                this.isBooked = true;
+                this.bookedNights = Number(nights);
+                return this.pricePerNight * this.bookedNights;
+            }
+
+            checkout() {
+                if (!this.isBooked) return false;
+                this.isBooked = false;
+                this.bookedNights = 0;
+                return true;
+            }
+        }
+
+        class Hotel {
+            constructor(name) {
+                this.name = name;
+                this.rooms = [];
+            }
+
+            addRoom(room) {
+                this.rooms.push(room);
+            }
+
+            bookRoom(roomNo, nights) {
+                const room = this.rooms.find(r => r.roomNo === roomNo);
+                if (room) return room.book(nights);
+                return false;
+            }
+
+            checkoutRoom(roomNo) {
+                const room = this.rooms.find(r => r.roomNo === roomNo);
+                if (room) return room.checkout();
+                return false;
+            }
+        }
+
+        const myHotel = new Hotel("PC Lahore");
+        myHotel.addRoom(new Room("101", "Single Deluxe", 8000));
+        myHotel.addRoom(new Room("102", "Double Executive", 14000));
+        myHotel.addRoom(new Room("201", "Presidential Suite", 30000));
+
+        function handleBook(roomNo) {
+            const nightsInput = document.getElementById(`nights-${roomNo}`);
+            const nights = nightsInput.value;
+
+            if (!nights || nights <= 0) {
+                alert("Please enter valid nights!");
+                return;
+            }
+
+            const totalBill = myHotel.bookRoom(roomNo, nights);
+            if (totalBill) {
+                alert(`Room ${roomNo} Booked Successfully!\nTotal Bill for ${nights} night(s): Rs. ${totalBill.toLocaleString()}`);
+                renderRooms();
+            }
+        }
+
+        function handleCheckout(roomNo) {
+            if (myHotel.checkoutRoom(roomNo)) {
+                alert(`Room ${roomNo} checked out and is now clean/available!`);
+                renderRooms();
+            }
+        }
+
+        function renderRooms() {
+            const grid = document.getElementById('roomGrid');
+            grid.innerHTML = myHotel.rooms.map(r => `
+                <div class="room-card">
+                    <div>
+                        <span class="badge ${r.isBooked ? 'booked' : 'available'}">
+                            ${r.isBooked ? 'Booked' : 'Available'}
+                        </span>
+                        <h4>Room #${r.roomNo}</h4>
+                        <p style="color: var(--subtext); font-size: 0.85rem;">${r.type}</p>
+                        <p style="color: var(--success); font-weight: bold; margin-top: 5px;">Rs. ${r.pricePerNight.toLocaleString()} / night</p>
+                    </div>
+                    <div>
+                        ${r.isBooked ? `
+                            <p style="color: var(--subtext); font-size: 0.8rem; margin: 8px 0;">Stay: ${r.bookedNights} Night(s)</p>
+                            <button style="width: 100%; background: var(--success); color: #fff;" onclick="handleCheckout('${r.roomNo}')">Checkout</button>
+                        ` : `
+                            <div class="action-row">
+                                <input type="number" id="nights-${r.roomNo}" placeholder="Nights" min="1" value="1">
+                                <button style="flex: 1;" onclick="handleBook('${r.roomNo}')">Book</button>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        renderRooms();
+    </script>
+</body>
+</html>

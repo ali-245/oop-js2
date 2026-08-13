@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Reservation System</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --text: #f8fafc; --subtext: #94a3b8; --success: #22c55e; --danger: #ef4444; --border: #334155; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 30px 15px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 850px; background: var(--card); padding: 25px; border-radius: 16px; border: 1px solid var(--border); }
+        h1 { color: var(--accent); margin-bottom: 5px; font-size: 1.8rem; }
+        p.subtitle { color: var(--subtext); margin-bottom: 20px; }
+        .card { background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .form-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        input, select { flex: 1; min-width: 140px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; outline: none; }
+        button { background: var(--accent); color: #0f172a; font-weight: bold; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px; }
+        .flight-card { background: var(--card); padding: 15px; border-radius: 10px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; width: fit-content; }
+        .open { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .full { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✈️ PIA Flight Ticket Reservation</h1>
+        <p class="subtitle">OOP Project: Flight, Ticket & Passenger Engine</p>
+
+        <div class="card">
+            <h3>Book Flight Ticket</h3>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <input type="text" id="passengerName" placeholder="Passenger Name" required>
+                    <input type="text" id="passportNo" placeholder="Passport / CNIC" required>
+                    <select id="flightSelect" required></select>
+                    <select id="classType" required>
+                        <option value="Economy">Economy (Base Price)</option>
+                        <option value="Business">Business (2x Price)</option>
+                    </select>
+                    <button type="submit">Confirm Ticket</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Available Flights</h3>
+            <div class="grid" id="flightGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        class Flight {
+            constructor(flightNo, route, basePrice, totalSeats) {
+                this.flightNo = flightNo;
+                this.route = route;
+                this.basePrice = Number(basePrice);
+                this.totalSeats = Number(totalSeats);
+                this.bookedSeats = 0;
+            }
+
+            calculatePrice(classType) {
+                return classType === 'Business' ? this.basePrice * 2 : this.basePrice;
+            }
+
+            bookSeat() {
+                if (this.bookedSeats < this.totalSeats) {
+                    this.bookedSeats++;
+                    return true;
+                }
+                return false;
+            }
+
+            cancelSeat() {
+                if (this.bookedSeats > 0) {
+                    this.bookedSeats--;
+                    return true;
+                }
+                return false;
+            }
+
+            getAvailableSeats() {
+                return this.totalSeats - this.bookedSeats;
+            }
+        }
+
+        class AirlineBookingSystem {
+            constructor() {
+                this.flights = [];
+            }
+
+            addFlight(flight) {
+                this.flights.push(flight);
+            }
+
+            findFlight(flightNo) {
+                return this.flights.find(f => f.flightNo === flightNo);
+            }
+        }
+
+        const airline = new AirlineBookingSystem();
+        airline.addFlight(new Flight("PK-302", "Lahore -> Madina", 15000, 3));
+        airline.addFlight(new Flight("PK-701", "Islamabad -> Jeddah", 85000, 5));
+        airline.addFlight(new Flight("PK-101", "Lahore -> Makkah", 45000, 2));
+        airline.addFlight(new Flight("PK-505", "Lahore -> London", 120000, 4));
+        airline.addFlight(new Flight("PK-808", "Islamabad -> New York", 250000, 3));
+        airline.addFlight(new Flight("PK-909", "Karachi -> Tokyo", 200000, 2));
+        airline.addFlight(new Flight("PK-404", "Lahore -> Paris", 180000, 3));
+        airline.addFlight(new Flight("PK-606", "Islamabad -> Sydney", 300000, 2));
+        airline.addFlight(new Flight("PK-707", "Karachi -> Singapore", 220000, 4));
+        airline.addFlight(new Flight("PK-808", "Lahore -> Toronto", 280000, 3));
+        airline.addFlight(new Flight("PK-909", "Islamabad -> Berlin", 190000, 5));
+        airline.addFlight(new Flight("PK-1010", "Karachi -> Rome", 210000, 2));
+        airline.addFlight(new Flight("PK-1111", "Lahore -> Dubai", 90000, 6));
+        
+
+        function populateFlightDropdown() {
+            const select = document.getElementById('flightSelect');
+            select.innerHTML = '<option value="">Select Flight</option>' + 
+                airline.flights.map(f => `<option value="${f.flightNo}">${f.flightNo} (${f.route})</option>`).join('');
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('passengerName').value.trim();
+            const passport = document.getElementById('passportNo').value.trim();
+            const flightNo = document.getElementById('flightSelect').value;
+            const classType = document.getElementById('classType').value;
+
+            const flight = airline.findFlight(flightNo);
+
+            if (!flight) {
+                alert("Please select a valid flight!");
+                return;
+            }
+
+            if (flight.getAvailableSeats() <= 0) {
+                alert(`Sorry! Flight ${flight.flightNo} is completely Housefull!`);
+                return;
+            }
+
+            const ticketPrice = flight.calculatePrice(classType);
+            flight.bookSeat();
+
+            alert(`Ticket Issued Successfully!\n\nPassenger: ${name}\nPassport: ${passport}\nFlight: ${flight.flightNo} (${flight.route})\nClass: ${classType}\nFinal Fare: Rs. ${ticketPrice.toLocaleString()}`);
+
+            document.getElementById('passengerName').value = '';
+            document.getElementById('passportNo').value = '';
+            document.getElementById('flightSelect').value = '';
+            renderFlights();
+        });
+
+        function cancelBooking(flightNo) {
+            const flight = airline.findFlight(flightNo);
+            if (flight && flight.cancelSeat()) {
+                const refundAmount = flight.basePrice * 0.8; // 20% cancellation charges
+                alert(`Ticket Cancelled!\nRefund processed (after 20% fee): Rs. ${refundAmount.toLocaleString()}`);
+                renderFlights();
+            }
+        }
+
+        function renderFlights() {
+            const grid = document.getElementById('flightGrid');
+            grid.innerHTML = airline.flights.map(f => {
+                const available = f.getAvailableSeats();
+                return `
+                    <div class="flight-card">
+                        <div>
+                            <span class="badge ${available > 0 ? 'open' : 'full'}">
+                                ${available > 0 ? `${available} Seats Left` : 'Housefull'}
+                            </span>
+                            <h4>${f.flightNo}</h4>
+                            <p style="color: var(--subtext); font-size: 0.85rem; margin-top: 4px;">${f.route}</p>
+                            <p style="color: var(--success); font-weight: bold; margin-top: 8px;">Base Rate: Rs. ${f.basePrice.toLocaleString()}</p>
+                        </div>
+                        <div>
+                            ${f.bookedSeats > 0 ? `<button style="width: 100%; margin-top: 10px; background: var(--danger); color: #fff;" onclick="cancelBooking('${f.flightNo}')">Cancel Ticket</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        populateFlightDropdown();
+        renderFlights();
+    </script>
+</body>
+</html>
